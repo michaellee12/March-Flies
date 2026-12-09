@@ -31,6 +31,14 @@
         left: 0;
         top: 0;
     }
+    .fly {
+        position: fixed;
+        color: white;
+        font-size: 22px;
+        pointer-events: none;
+        transform-origin: center;
+        transform: translate(-50%, -50%);
+    }
 </style>
 </head>
 
@@ -42,8 +50,14 @@
 <div class="sausage finger" id="ring"></div>
 <div class="sausage finger" id="pinky"></div>
 
+<div class="fly" id="fly1">➤</div>
+<div class="fly" id="fly2">➤</div>
+<div class="fly" id="fly3">➤</div>
+
 <script>
-const sausage = document.getElementById("sausage");
+
+// Hands 
+const hand = document.getElementById("sausage");
 const thumb = document.getElementById("thumb");
 const index = document.getElementById("index");
 const ring = document.getElementById("ring");
@@ -82,11 +96,11 @@ function animate() {
     angle = Math.atan2(dy, dx) * (180 / Math.PI);
 
     // Position at anchor
-    sausage.style.left = ax + "px";
-    sausage.style.top = (ay - height) + "px";
+    hand.style.left = ax + "px";
+    hand.style.top = (ay - height) + "px";
     // Update shape
-    sausage.style.width = length + 30 + "px";
-    sausage.style.transform = `rotate(${angle}deg)`;
+    hand.style.width = length + 30 + "px";
+    hand.style.transform = `rotate(${angle}deg)`;
 
     thumb.style.left = handX - 30 + "px";
     thumb.style.top = handY + 20 + "px";
@@ -114,9 +128,232 @@ function animate() {
 document.addEventListener("mousemove", (event) => {
     mouseX = event.clientX;
     mouseY = event.clientY;
+
+    //reset fly landing each time the hand moves 
+    flies.forEach((fly, i) => {
+        const f = flyData[i];
+        f.landed = false;
+        f.contactChecked = false; 
+        f.directionX = Math.random() * 2 - 1;
+        f.directionY =  Math.random() * 2 - 1;
+    })
 });
 
 animate();
+
+
+function getHandPosition() {
+    const style = getComputedStyle(hand);
+    const matrix = new DOMMatrixReadOnly(style.transform);
+
+    return {
+        x: parseFloat(hand.style.left),
+        y: parseFloat(hand.style.top) + hand.offsetHeight / 2,
+        angle: Math.atan2(matrix.b, matrix.a),
+        length: hand.offsetWidth,
+        height: hand.offsetHeight
+    };
+}
+
+//Flies
+
+const flies = [
+    document.getElementById("fly1"),
+    document.getElementById("fly2"),
+    document.getElementById("fly3")
+];
+
+const flyData = flies.map(() => ({
+    x: Math.random() * innerWidth,
+    y: Math.random() * innerHeight,
+    directionX: Math.random() * 2 - 1,
+    directionY: Math.random() * 2 - 1,
+    nextTurn: Math.random() * 2000 + 1000,
+    phase: Math.random() * 10,
+    speed: 1 + Math.random() * 1.5,
+    landed: false,
+    contactChecked: false,
+    landX: 0,
+    landY: 0    
+}));
+
+function animateFlies(time) {
+
+    const t = time / 1000;
+
+
+    flies.forEach((fly, i) => {
+
+        const f = flyData[i];
+        const h = getHandPosition();
+
+        // Store previous position
+        const oldX = f.x;
+        const oldY = f.y;
+
+        // --------------------------------
+        // 1. HAND ATTRACTION
+        // --------------------------------
+
+        const hx = h.length * Math.cos(h.angle);
+        const hy = h.length * Math.sin(h.angle);
+
+        const dx = f.x - h.x;
+        const dy = f.y - h.y;
+
+        const projection = Math.max(0, Math.min(1,
+            (dx * hx + dy * hy) / (h.length * h.length)
+        ));
+
+        const closestX = h.x + projection * hx;
+        const closestY = h.y + projection * hy;
+
+        const distance = Math.hypot(
+            f.x - closestX,
+            f.y - closestY
+        );
+
+        const contactRadius = h.height / 2 - 4;
+        const attractionRadius = 300;
+
+
+        // Randomly change flight direction
+        if (time > f.nextTurn) {
+            f.directionX = Math.random() * 2 - 1;
+            f.directionY = Math.random() * 2 - 1;
+
+            const magnitude = Math.hypot(f.directionX, f.directionY);
+            f.directionX /= magnitude;
+            f.directionY /= magnitude;
+
+            // Next turn in 15–25 seconds
+            f.nextTurn = time + 15000 + Math.random() * 10000;
+        }
+
+
+        // Gradually steer towards hand
+        if (distance < attractionRadius && !f.landed) {
+
+            const targetAngle = Math.atan2(
+                (mouseY + h.y)/2 - f.y,
+                (mouseX + h.x)/2 - f.x
+            );
+
+            const currentAngle = Math.atan2(
+                f.directionY,
+                f.directionX
+            );
+
+            const proximity = distance / attractionRadius;
+            const attraction = 0.05 + Math.pow(proximity, 2) * 0.25;
+                        
+            f.directionX =
+                Math.cos(currentAngle) * (1 - attraction) +
+                Math.cos(targetAngle) * attraction;
+
+            f.directionY =
+                Math.sin(currentAngle) * (1 - attraction) +
+                Math.sin(targetAngle) * attraction;
+
+        }
+
+        // --------------------------------
+        // 2. CHECK CONTACT AND LANDING
+        // --------------------------------
+
+        if (distance < contactRadius &&
+            !f.contactChecked && !f.landed) {
+
+            f.contactChecked = true;
+
+            if (Math.random() < 0.7) {
+
+                f.landed = true;
+
+                // Save position relative to hand
+                const localX = f.x - h.x;
+                const localY = f.y - h.y;
+
+                f.landX = localX * Math.cos(h.angle) +
+                        localY * Math.sin(h.angle);
+
+                f.landY = -localX * Math.sin(h.angle) +
+                        localY * Math.cos(h.angle);
+            }
+        }
+
+        if (distance > contactRadius + 20) {
+            f.contactChecked = false;
+        }
+
+        // --------------------------------
+        // 3. MOVEMENT
+        // --------------------------------
+
+        if (f.landed) {
+
+            // Stay attached to hand
+            const h = getHandPosition();
+
+            f.x = h.x +
+                f.landX * Math.cos(h.angle) -
+                f.landY * Math.sin(h.angle);
+
+            f.y = h.y +
+                f.landX * Math.sin(h.angle) +
+                f.landY * Math.cos(h.angle);
+
+        } else {
+
+            // Normal directional movement
+            f.x += f.directionX * f.speed;
+            f.y += f.directionY * f.speed;
+
+        
+
+        // --------------------------------
+        // 4. ZIGZAG
+        // --------------------------------
+
+        const zigzagX = Math.sin(t * 8 + f.phase) * 12;
+        const zigzagY = Math.cos(t * 7 + f.phase) * 12;
+
+        const finalX = f.x + zigzagX;
+        const finalY = f.y + zigzagY;
+
+        // --------------------------------
+        // 5. ROTATION
+        // --------------------------------
+
+        const moveX = f.x + zigzagX * 0.02 - oldX;
+        const moveY = f.y + zigzagY * 0.02 - oldY;
+
+        const angle = Math.atan2(moveY, moveX) * (180 / Math.PI);
+
+        fly.style.left = finalX + "px";
+        fly.style.top = finalY + "px";
+
+        fly.style.transform =
+            `translate(-50%, -50%) rotate(${angle}deg)`;
+
+        // --------------------------------
+        // 6. SCREEN EDGE WRAPPING
+        // --------------------------------
+
+        if (f.x > innerWidth + 50) f.x = -50;
+        if (f.x < -50) f.x = innerWidth + 50;
+
+        if (f.y > innerHeight + 50) f.y = -50;
+        if (f.y < -50) f.y = innerHeight + 50;
+        }
+
+    });
+
+    requestAnimationFrame(animateFlies);
+}
+
+requestAnimationFrame(animateFlies);
+
 </script>
 
 </body>
