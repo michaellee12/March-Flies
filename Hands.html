@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bottom Anchored Cursor Following Capsule</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: #111;
+        overflow: hidden;
+        /* cursor: none; */
+    }
+
+    .sausage {
+        position: fixed;
+        height: 130px;
+        min-width: 55px;
+        background: #e8a0a0;
+        border-radius: 50px;
+        pointer-events: none;
+        transform-origin: 0% 50%;
+        left: 0;
+        top: 0;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="sausage" id="sausage"></div>
+
+<script>
+const sausage = document.getElementById("sausage");
+
+let mouseX = innerWidth / 2;
+let mouseY = innerHeight / 2;
+
+let x = mouseX;
+let y = mouseY;
+
+let angle = 0;
+let length = 0;
+
+const height = 55;
+const anchorX = () => innerWidth / 2;
+const anchorY = () => innerHeight * 1.5;
+
+function animate() {
+
+    // Fixed bottom anchor
+    const ax = anchorX();
+    const ay = anchorY();
+
+    // Calculate distance and angle
+    const dx = mouseX - ax;
+    const dy = mouseY - ay;
+
+    const targetLength = Math.sqrt(dx * dx + dy * dy);
+
+    angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+    // Smoothly adjust sausage length
+    length += (targetLength - length) * 0.12;
+
+    // Position at anchor
+    sausage.style.left = ax + "px";
+    sausage.style.top = (ay - height / 2) + "px";
+
+    // Update shape
+    sausage.style.width = length + "px";
+    sausage.style.transform = `rotate(${angle}deg)`;
+
+    requestAnimationFrame(animate);
+}
+
+// Track cursor
+document.addEventListener("mousemove", (event) => {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+});
+
+animate();
+</script>
+
+</body>
+</html>
