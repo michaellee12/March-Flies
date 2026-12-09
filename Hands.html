@@ -25,15 +25,29 @@
         left: 0;
         top: 0;
     }
+    .finger {
+        height: 60px;
+        width: 250px;
+        left: 0;
+        top: 0;
+    }
 </style>
 </head>
 
 <body>
 
 <div class="sausage" id="sausage"></div>
+<div class="sausage finger" id="thumb"></div>
+<div class="sausage finger" id="index"></div>
+<div class="sausage finger" id="ring"></div>
+<div class="sausage finger" id="pinky"></div>
 
 <script>
 const sausage = document.getElementById("sausage");
+const thumb = document.getElementById("thumb");
+const index = document.getElementById("index");
+const ring = document.getElementById("ring");
+const pinky = document.getElementById("pinky");
 
 let mouseX = innerWidth / 2;
 let mouseY = innerHeight / 2;
@@ -58,20 +72,35 @@ function animate() {
     const dx = mouseX - ax;
     const dy = mouseY - ay;
 
-    const targetLength = Math.sqrt(dx * dx + dy * dy);
+    const length = Math.sqrt(dx * dx + dy * dy);
 
     angle = Math.atan2(dy, dx) * (180 / Math.PI);
 
-    // Smoothly adjust sausage length
-    length += (targetLength - length) * 0.12;
-
     // Position at anchor
     sausage.style.left = ax + "px";
-    sausage.style.top = (ay - height / 2) + "px";
-
+    sausage.style.top = (ay - height) + "px";
     // Update shape
-    sausage.style.width = length + "px";
+    sausage.style.width = length + 30 + "px";
     sausage.style.transform = `rotate(${angle}deg)`;
+
+    thumb.style.left = mouseX - 30 + "px";
+    thumb.style.top = mouseY + 20 + "px";
+    thumb.style.width = 170 + "px";
+    thumb.style.transform = `rotate(${angle-40}deg)`;
+
+    index.style.left = mouseX - 10 + "px";
+    index.style.top = mouseY + "px";
+    index.style.transform = `rotate(${angle-20}deg)`;
+
+    ring.style.left = mouseX + 10 + "px";
+    ring.style.top = mouseY + "px";
+    ring.style.transform = `rotate(${angle}deg)`;
+
+    pinky.style.left = mouseX + 30 + "px";
+    pinky.style.top = mouseY + 10 + "px";
+    pinky.style.width = 210 + "px";
+    pinky.style.transform = `rotate(${angle+20}deg)`;
+
 
     requestAnimationFrame(animate);
 }
