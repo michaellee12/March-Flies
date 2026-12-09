@@ -64,13 +64,18 @@ const anchorY = () => innerHeight * 1.5;
 
 function animate() {
 
+    let time = performance.now() / 1000;
+    let offset = 2 * Math.sin(time * 7);
+    const handX = mouseX + offset;
+    const handY = mouseY ;
+
     // Fixed bottom anchor
     const ax = anchorX();
     const ay = anchorY();
 
     // Calculate distance and angle
-    const dx = mouseX - ax;
-    const dy = mouseY - ay;
+    const dx = handX - ax;
+    const dy = handY - ay;
 
     const length = Math.sqrt(dx * dx + dy * dy);
 
@@ -83,21 +88,21 @@ function animate() {
     sausage.style.width = length + 30 + "px";
     sausage.style.transform = `rotate(${angle}deg)`;
 
-    thumb.style.left = mouseX - 30 + "px";
-    thumb.style.top = mouseY + 20 + "px";
+    thumb.style.left = handX - 30 + "px";
+    thumb.style.top = handY + 20 + "px";
     thumb.style.width = 170 + "px";
     thumb.style.transform = `rotate(${angle-40}deg)`;
 
-    index.style.left = mouseX - 10 + "px";
-    index.style.top = mouseY + "px";
+    index.style.left = handX - 10 + "px";
+    index.style.top = handY + "px";
     index.style.transform = `rotate(${angle-20}deg)`;
 
-    ring.style.left = mouseX + 10 + "px";
-    ring.style.top = mouseY + "px";
+    ring.style.left = handX + 10 + "px";
+    ring.style.top = handY + "px";
     ring.style.transform = `rotate(${angle}deg)`;
 
-    pinky.style.left = mouseX + 30 + "px";
-    pinky.style.top = mouseY + 10 + "px";
+    pinky.style.left = handX + 30 + "px";
+    pinky.style.top = handY + 10 + "px";
     pinky.style.width = 210 + "px";
     pinky.style.transform = `rotate(${angle+20}deg)`;
 
