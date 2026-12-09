@@ -9,7 +9,7 @@
     body {
         margin: 0;
         height: 100vh;
-        background: #111;
+        background: url(Flower\ Collage\ \(From\ google\)\ -\ Stand\ In\ .avif);
         overflow: hidden;
         /* cursor: none; */
     }
@@ -24,6 +24,7 @@
         transform-origin: 0% 50%;
         left: 0;
         top: 0;
+        filter: drop-shadow(6px 9px 5px rgba(0, 0, 0, 0.3));
     }
     .finger {
         height: 60px;
@@ -38,7 +39,11 @@
         pointer-events: none;
         transform-origin: center;
         transform: translate(-50%, -50%);
+        /* filter: drop-shadow(6px 9px 5px rgba(0, 0, 0, 0.1)); */
+
     }
+
+    
 </style>
 </head>
 
@@ -246,7 +251,7 @@ function animateFlies(time) {
 
             const proximity = distance / attractionRadius;
             const attraction = 0.05 + Math.pow(proximity, 2) * 0.25;
-                        
+
             f.directionX =
                 Math.cos(currentAngle) * (1 - attraction) +
                 Math.cos(targetAngle) * attraction;
