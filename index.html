@@ -3,13 +3,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Bottom Anchored Cursor Following Capsule</title>
+<title>March Flies Are Pollinator Too!</title>
 
 <style>
     body {
         margin: 0;
         height: 100vh;
-        background: url(Flower\ Collage\ \(From\ google\)\ -\ Stand\ In\ .avif);
+        background: url(Pollinator2.jpeg);
+        background-size: cover;
         overflow: hidden;
         /* cursor: none; */
     }
@@ -27,8 +28,8 @@
         filter: drop-shadow(6px 9px 5px rgba(0, 0, 0, 0.3));
     }
     .finger {
-        height: 60px;
-        width: 250px;
+        height: 55px;
+        width: 240px;
         left: 0;
         top: 0;
     }
@@ -43,15 +44,31 @@
 
     }
 
-    
+    .bite-mark {
+    position: absolute;
+    z-index: 2;
+    border-radius: 50%;
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle,
+        #8e2430 0%,
+        #b52f40 35%,
+        rgba(190, 50, 65, 0.75) 60%,
+        rgba(190, 50, 65, 0) 100%
+    );
+
+    opacity: 0.8;
+}
 </style>
 </head>
 
 <body>
 
-<div class="sausage" id="sausage"></div>
+<div class="sausage" id="hand"></div>
 <div class="sausage finger" id="thumb"></div>
 <div class="sausage finger" id="index"></div>
+<div class="sausage finger" id="middle"></div>
 <div class="sausage finger" id="ring"></div>
 <div class="sausage finger" id="pinky"></div>
 
@@ -62,11 +79,42 @@
 <script>
 
 // Hands 
-const hand = document.getElementById("sausage");
+const hand = document.getElementById("hand");
 const thumb = document.getElementById("thumb");
 const index = document.getElementById("index");
+const middle = document.getElementById("middle");
 const ring = document.getElementById("ring");
 const pinky = document.getElementById("pinky");
+
+
+function addBiteMarks(element, count) {
+
+    for (let i = 0; i < count; i++) {
+
+        const mark = document.createElement("div");
+        mark.className = "bite-mark";
+
+        const size = 7 + Math.random() * 8;
+
+        mark.style.width = size + "px";
+        mark.style.height = size + "px";
+
+        mark.style.left = (10 + Math.random() * 80) + "%";
+        mark.style.top = (20 + Math.random() * 60) + "%";
+
+        mark.style.transform = "translate(-50%, -50%)";
+
+        element.appendChild(mark);
+    }
+}
+
+addBiteMarks(hand, 7);
+addBiteMarks(thumb, 1);
+addBiteMarks(index, 1);
+// addBiteMarks(middle, 1);
+addBiteMarks(ring, 1);
+addBiteMarks(pinky, 1);
+
 
 let mouseX = innerWidth / 2;
 let mouseY = innerHeight / 2;
@@ -112,13 +160,18 @@ function animate() {
     thumb.style.width = 170 + "px";
     thumb.style.transform = `rotate(${angle-40}deg)`;
 
-    index.style.left = handX - 10 + "px";
+    index.style.left = handX - 15 + "px";
     index.style.top = handY + "px";
-    index.style.transform = `rotate(${angle-20}deg)`;
+    index.style.transform = `rotate(${angle-25}deg)`;
 
-    ring.style.left = handX + 10 + "px";
+    middle.style.left = handX  + "px";
+    middle.style.top = handY + "px";
+    middle.style.width = 260 + "px";
+    middle.style.transform = `rotate(${angle-10}deg)`;
+
+    ring.style.left = handX + 15 + "px";
     ring.style.top = handY + "px";
-    ring.style.transform = `rotate(${angle}deg)`;
+    ring.style.transform = `rotate(${angle + 5}deg)`;
 
     pinky.style.left = handX + 30 + "px";
     pinky.style.top = handY + 10 + "px";
@@ -250,7 +303,7 @@ function animateFlies(time) {
             );
 
             const proximity = distance / attractionRadius;
-            const attraction = 0.05 + Math.pow(proximity, 2) * 0.25;
+            const attraction = 0.05 + Math.pow(proximity, 2) * 0.15;
 
             f.directionX =
                 Math.cos(currentAngle) * (1 - attraction) +
